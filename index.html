@@ -5019,8 +5019,8 @@ try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,
 let room=null,online=false,sent=0;const say=t=>$('nst').textContent=t;
 const ui=document.createElement('div');ui.innerHTML=`<style>#nui input{font:16px system-ui;padding:10px;border-radius:8px;border:0;min-width:0;user-select:text;-webkit-user-select:text;touch-action:auto}
 #nui>*{position:fixed;z-index:20}#nbtn{right:10px;top:52px;background:#ff7a1a;color:#000}#npan{inset:0;display:flex;flex-direction:column;gap:8px;margin:auto;width:min(330px,90%);height:max-content;max-height:100%;overflow:auto;background:#14222e;padding:14px;border-radius:12px}
-#ntools{right:8px;top:104px;display:flex;gap:6px}#chat{left:10px;top:130px;width:230px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#000b;padding:6px;border-radius:10px}#log{grid-column:1/-1;max-height:80px;overflow:auto;font-size:13px}#nui [hidden]{display:none}</style>
-<button id="nbtn">🌐 Online</button><div id="npan" hidden><input id="nick" placeholder="Apna naam" maxlength="12"><input id="code" placeholder="Room code (sab ka same)" maxlength="12"><button id="njoin">Join room</button><div id="nst">2 se 4 players. Gaadi Showroom me chunein.</div><button id="nstart" disabled>Start race</button><button id="nclose">Close</button></div>
+#ntools{right:8px;top:140px;display:flex;gap:6px}#chat{left:10px;top:130px;width:230px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#000b;padding:6px;border-radius:10px}#log{grid-column:1/-1;max-height:80px;overflow:auto;font-size:13px}#nui [hidden]{display:none}</style>
+<button id="nbtn">🌐 Online</button><div id="npan" hidden><input id="nick" placeholder="Apna naam" maxlength="12"><input id="code" placeholder="Room code (sab ka same)" maxlength="12"><button id="njoin">Join room</button><div id="nst">2 se 4 players. Gaadi Showroom me chunein.</div><select id="nmap" style="font:16px system-ui;padding:10px;border-radius:8px"><option value="">Original track</option><option value="alpine">Alpine Mountain Rush</option><option value="desert">Desert Canyon Extreme</option><option value="coast">Tropical Coast Megacircuit</option><option value="volcano">Volcano Nightmare Circuit</option><option value="arctic">Arctic Glacier Gauntlet</option></select><button id="nstart">Start race (solo ya doston ke saath)</button><button id="nclose">Close</button></div>
 <div id="ntools" hidden><button id="talk">Chat</button><button id="voice">Mic: off</button></div><div id="chat" hidden><div id="log"></div><input id="msg" placeholder="Message" maxlength="120"><button id="nsend">Send</button></div>`;ui.id='nui';document.body.append(ui);
 ui.addEventListener('keydown',e=>e.stopPropagation());
 const meInfo=()=>({n:$('nick').value.trim().slice(0,12)||'Player',k:save.car,c:save.paint});
@@ -5029,18 +5029,18 @@ const seen=new Map();
 function addMsg(w,t){const d=document.createElement('div');d.textContent=w+': '+t;$('log').append(d);$('log').scrollTop=1e6;if(racing)$('chat').hidden=false}
 function netCar(p){const d=p.presence,k=CARS[d.k]?d.k|0:save.car,old=save.car;save.car=k;const c=makeCar(PAINTS[d.c]||PAINTS[0],CARS[k].h);save.car=old;return Object.assign(c,{net:p.peer,nm:String(d.n).slice(0,12),pace:0,lane:0})}
 function place(c,slot){const k=[4,9,11,18][slot],q=P[k];c.x=q.x;c.z=q.z;c.idx=k;c.d=k;c.a=Math.atan2(Tn[k].x,Tn[k].z);c.car.position.set(c.x,0,c.z);c.car.rotation.y=c.a}
-function race(){$('npan').hidden=true;$('chat').hidden=true;play(0);online=true;traffic.forEach(c=>free(c.car));traffic=[];rivals.forEach(c=>free(c.car));
+function race(id){$('npan').hidden=true;$('chat').hidden=true;if(id&&window.mapTest){window.mapTest.start(id);if(!window.mapTest.state().alp)return}else play(0);online=true;traffic.forEach(c=>free(c.car));traffic=[];rivals.forEach(c=>free(c.car));
 const ids=room.peers().map(p=>p.peer).sort(),mine=room.peers().find(p=>p.sameTab).peer;
 rivals=others().map(p=>{const c=netCar(p);place(c,ids.indexOf(p.peer)%4);return c});place(me,ids.indexOf(mine)%4)}
 const ai0=ai;ai=(r,dt)=>{if(!r.net)return ai0(r,dt);const p=room&&room.peers().find(x=>x.peer===r.net);if(!p||!p.presence.race)return;const d=p.presence,f=Math.min(1,dt*10);
 r.x+=((+d.x||0)-r.x)*f;r.z+=((+d.z||0)-r.z)*f;const a=+d.a||0;r.a+=Math.atan2(Math.sin(a-r.a),Math.cos(a-r.a))*f;r.d=+d.d||0;r.pace=+d.v||0;r.car.position.set(r.x,0,r.z);r.car.rotation.y=r.a};
 const goes=new Map();
 function peers(){const o=others();for(const p of o){const d=p.presence;if(d.mi&&seen.get(p.peer)!==d.mi){seen.set(p.peer,d.mi);addMsg(String(d.n).slice(0,12),String(d.m).slice(0,120))}
-const g=+d.go||0;if(!goes.has(p.peer))goes.set(p.peer,g);else if(g&&g!==goes.get(p.peer)){goes.set(p.peer,g);race()}}
-say(`Players ${o.length+1}/4: `+['Aap',...o.map(p=>String(p.presence.n).slice(0,12))].join(', '));$('nstart').disabled=!o.length}
+const g=+d.go||0;if(!goes.has(p.peer))goes.set(p.peer,g);else if(g&&g!==goes.get(p.peer)){goes.set(p.peer,g);race(String(d.map||''))}}
+say(`Players ${o.length+1}/4: `+['Aap',...o.map(p=>String(p.presence.n).slice(0,12))].join(', '));$('nstart').disabled=false}
 $('njoin').onclick=async()=>{const code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(!code)return say('Room code likhein');say('Connect ho raha hai…');
 try{if(room){await room.leave();room=null;goes.clear()}room=await join(code);room.onPeers(peers,()=>say('Host chala gaya. Dobara join karein.'));await room.presence(meInfo())}catch(e){say('Join nahi hua: '+(e.type||e.message))}};
-$('nstart').onclick=()=>{if(!room)return;room.presence({...meInfo(),go:Date.now()});race()};
+$('nstart').onclick=()=>{if(!others().length){$('npan').hidden=true;online=false;const id=$('nmap').value;if(id)window.mapTest.start(id);else play(0);return}room.presence({...meInfo(),go:Date.now(),map:$('nmap').value});race($('nmap').value)};
 const chat=()=>{const t=$('msg').value.trim();if(!t||!room)return;$('msg').value='';room.presence({m:t,mi:Date.now()});addMsg('Aap',t)};
 $('nsend').onclick=chat;$('msg').onkeydown=e=>{if(e.key==='Enter')chat()};$('talk').onclick=()=>$('chat').hidden=!$('chat').hidden;
 $('nbtn').onclick=()=>$('npan').hidden=false;$('nclose').onclick=()=>$('npan').hidden=true;
